@@ -1,0 +1,1508 @@
+```html
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Antigravity: Tutorial y Guía Completa — Rubén Sbarsky</title>
+  <style>
+    /* =========================================================================
+       VARIABLES Y PALETA TERRACOTA Y EXPRESO (Skill v3.0.0)
+       ========================================================================= */
+    :root {
+      --pastel: #FFD7D9;
+      --salmon: #F99490;
+      --terracotta: #DD6450;
+      --sienna: #A74926;
+      --espresso: #603218;
+      --white: #FFFFFF;
+      --cream: #FFF8F7;
+      --blush: #FFECEE;
+      --bark: #1F1008;
+      --barkCard: #2D170C;
+      --barkBorder: #4D2815;
+      --mahogany: #7D361C;
+      --clay: #C4553B;
+      --rust: #843B1F;
+      --darkText: #FFF1F0;
+      --darkTextMuted: #F8DDDC;
+      --darkAlertText: #FFE7E8;
+      --okGreen: #10B981;
+
+      --grad-hero: linear-gradient(135deg, #603218 0%, #7D361C 50%, #A74926 100%);
+      --grad-progress: linear-gradient(90deg, #A74926 0%, #DD6450 50%, #F99490 100%);
+      --grad-brand: linear-gradient(135deg, #DD6450 0%, #603218 100%);
+
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --font-scale: 1;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    [data-theme="dark"] {
+      --bg: var(--bark);
+      --surface: var(--barkCard);
+      --surface-alt: #381D10;
+      --border: var(--barkBorder);
+      --text: var(--darkText);
+      --text-muted: var(--darkTextMuted);
+      --heading: #FFFFFF;
+      --accent: var(--salmon);
+      --btn-bg: var(--sienna);
+      --btn-text: var(--white);
+      --code-bg: #160B05;
+      --badge-bg: #4D2815;
+      --badge-text: var(--pastel);
+    }
+
+    [data-theme="light"] {
+      --bg: var(--cream);
+      --surface: var(--white);
+      --surface-alt: var(--blush);
+      --border: #EBCBC8;
+      --text: var(--espresso);
+      --text-muted: #7D361C;
+      --heading: var(--espresso);
+      --accent: var(--sienna);
+      --btn-bg: var(--sienna);
+      --btn-text: var(--white);
+      --code-bg: #FFECEE;
+      --badge-bg: var(--pastel);
+      --badge-text: var(--espresso);
+      --shadow: 0 8px 20px rgba(96, 50, 24, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: calc(16px * var(--font-scale));
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* Barra de progreso superior */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 0%;
+      background: var(--grad-progress);
+      z-index: 1200;
+      transition: width 0.15s ease;
+    }
+
+    /* Cabecera móvil primero */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 800;
+      color: var(--heading);
+      font-size: 0.95rem;
+    }
+
+    .brand-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--grad-brand);
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.7rem;
+      min-height: 44px;
+      min-width: 44px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover, .btn:focus-visible {
+      border-color: var(--terracotta);
+      outline: 2px solid transparent;
+      box-shadow: 0 0 0 2px var(--terracotta);
+    }
+
+    .btn-primary {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-color: var(--sienna);
+    }
+
+    .btn-primary:hover {
+      background: var(--terracotta);
+    }
+
+    /* Buscador */
+    .search-wrap {
+      width: 100%;
+      display: flex;
+      gap: 0.4rem;
+      margin-top: 0.25rem;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0.5rem 0.8rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    #search-results {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--terracotta);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      margin: 0.75rem auto;
+      max-width: 1060px;
+    }
+
+    #search-results.open { display: block; }
+
+    .search-hit {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 0.6rem;
+      margin: 0.35rem 0;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Índice desplegable (drawer) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 1050;
+      display: none;
+    }
+
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(320px, 88vw);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      z-index: 1100;
+      padding: 1rem;
+      overflow-y: auto;
+      transform: translateX(-105%);
+      transition: transform 0.22s ease;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover { background: var(--surface-alt); }
+
+    .nav-btn.active {
+      background: var(--sienna);
+      color: var(--white);
+    }
+
+    /* Barra horizontal de pestañas en escritorio y móvil */
+    .tab-strip {
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0.55rem 0.75rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (min-width: 900px) {
+      .search-wrap { width: auto; flex: 1; max-width: 340px; margin-top: 0; }
+    }
+
+    .tab-pill {
+      white-space: nowrap;
+      padding: 0.45rem 0.85rem;
+      min-height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-pill.active {
+      background: var(--sienna);
+      color: var(--white);
+      border-color: var(--sienna);
+    }
+
+    /* Contenedor principal */
+    main {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 1rem 0.85rem 3rem;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--grad-hero);
+      color: var(--white);
+      border-radius: 18px;
+      padding: 1.5rem 1.2rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 760px) {
+      .hero {
+        grid-template-columns: 1.15fr 0.85fr;
+        padding: 2rem;
+      }
+    }
+
+    .hero h1 {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.6rem, 4vw, 2.35rem);
+      line-height: 1.15;
+    }
+
+    .hero-author {
+      display: inline-block;
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero-svg-box {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #1F1008;
+      border: 1px solid rgba(255, 215, 217, 0.25);
+    }
+
+    /* Tarjetas y tipografía */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 0.65rem;
+      font-size: 1.35rem;
+      color: var(--heading);
+      border-bottom: 2px solid var(--terracotta);
+      padding-bottom: 0.35rem;
+    }
+
+    .card h3 {
+      margin: 1rem 0 0.45rem;
+      font-size: 1.08rem;
+      color: var(--accent);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      margin-right: 0.35rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .callout {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--terracotta);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 0.85rem 1rem;
+      margin: 0.85rem 0;
+    }
+
+    .callout-ok {
+      border-left-color: var(--okGreen);
+    }
+
+    /* Tablas responsive */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--heading);
+      font-weight: 700;
+    }
+
+    /* Bloques de código y prompts copiables */
+    .code-block {
+      position: relative;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin: 0.65rem 0;
+      overflow: hidden;
+    }
+
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.4rem 0.7rem;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    pre {
+      margin: 0;
+      padding: 0.85rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+    }
+
+    .copy-btn {
+      padding: 0.25rem 0.6rem;
+      min-height: 32px;
+      font-size: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+
+    @media (min-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Q&A desplegables */
+    details.qa {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.55rem;
+      padding: 0.65rem 0.85rem;
+    }
+
+    details.qa summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--heading);
+      list-style-position: inside;
+      min-height: 36px;
+      display: list-item;
+    }
+
+    details.qa p {
+      margin: 0.55rem 0 0;
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Checklist */
+    .ck-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.45rem 0;
+    }
+
+    .ck-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--terracotta);
+      flex-shrink: 0;
+    }
+
+    /* Navegación anterior/siguiente */
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-top: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    /* Enlaces */
+    a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+    /* Créditos */
+    .credits-box {
+      text-align: center;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .author-big {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--heading);
+      margin: 0.5rem 0 0.15rem;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--sienna);
+      color: var(--white);
+      padding: 0.65rem 1.1rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      box-shadow: var(--shadow);
+      z-index: 1300;
+      opacity: 0;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Movimiento reducido */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Impresión */
+    @media print {
+      .topbar, .tab-strip, .drawer, .drawer-backdrop, .pager, .copy-btn, #progress-bar, #search-results, #toast {
+        display: none !important;
+      }
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      .tab-panel { display: block !important; page-break-after: always; }
+      .card { box-shadow: none !important; border: 1px solid #CCC !important; break-inside: avoid; }
+      details.qa { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <!-- Plantilla SVG HERO reutilizable (4:5, viewBox 0 0 800 1000) -->
+  <template id="svg-src">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Ilustración original de Google Antigravity: núcleo orbital con agentes conectados sobre una base de carpetas y herramientas">
+      <defs>
+        <linearGradient id="bgGrad__ID__" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#1F1008"/>
+          <stop offset="50%" stop-color="#381A0D"/>
+          <stop offset="100%" stop-color="#603218"/>
+        </linearGradient>
+        <radialGradient id="coreGlow__ID__" cx="50%" cy="46%" r="38%">
+          <stop offset="0%" stop-color="#FFD7D9" stop-opacity="0.9"/>
+          <stop offset="35%" stop-color="#F99490" stop-opacity="0.45"/>
+          <stop offset="70%" stop-color="#DD6450" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="#1F1008" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="orbGrad__ID__" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFD7D9"/>
+          <stop offset="55%" stop-color="#DD6450"/>
+          <stop offset="100%" stop-color="#603218"/>
+        </linearGradient>
+        <style>
+          .spin-slow { transform-origin: 400px 450px; animation: spin__ID__ 22s linear infinite; }
+          .spin-rev { transform-origin: 400px 450px; animation: spinRev__ID__ 16s linear infinite; }
+          .float-y { animation: float__ID__ 4.2s ease-in-out infinite; }
+          .pulse-core { transform-origin: 400px 450px; animation: pulse__ID__ 3.2s ease-in-out infinite; }
+          @keyframes spin__ID__ { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+          @keyframes spinRev__ID__ { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+          @keyframes float__ID__ { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-14px); } }
+          @keyframes pulse__ID__ { 0%,100% { transform: scale(1); opacity: 0.95; } 50% { transform: scale(1.06); opacity: 1; } }
+          @media (prefers-reduced-motion: reduce) {
+            .spin-slow, .spin-rev, .float-y, .pulse-core { animation: none; }
+          }
+        </style>
+      </defs>
+      <rect width="800" height="1000" fill="url(#bgGrad__ID__)"/>
+      <circle cx="400" cy="450" r="340" fill="url(#coreGlow__ID__)"/>
+
+      <!-- Órbitas de coordinación multiagente -->
+      <g class="spin-slow" fill="none" stroke="#F99490" stroke-opacity="0.35" stroke-width="2">
+        <ellipse cx="400" cy="450" rx="260" ry="120" transform="rotate(-22 400 450)"/>
+        <circle cx="160" cy="390" r="16" fill="#DD6450" stroke="#FFD7D9" stroke-width="3"/>
+        <circle cx="640" cy="510" r="14" fill="#F99490" stroke="#FFFFFF" stroke-width="2"/>
+      </g>
+
+      <g class="spin-rev" fill="none" stroke="#FFD7D9" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="10 10">
+        <ellipse cx="400" cy="450" rx="210" ry="210"/>
+        <circle cx="400" cy="240" r="18" fill="#A74926" stroke="#FFD7D9" stroke-width="3"/>
+        <circle cx="400" cy="660" r="12" fill="#FFD7D9" stroke="#603218" stroke-width="2"/>
+      </g>
+
+      <!-- Núcleo Antigravity (A estilizada en levitación) -->
+      <g class="float-y">
+        <g class="pulse-core">
+          <circle cx="400" cy="450" r="115" fill="url(#orbGrad__ID__)" stroke="#FFD7D9" stroke-width="4"/>
+          <path d="M400 375 L462 505 H425 L412 475 H388 L375 505 H338 Z M400 416 L392 450 H408 Z" fill="#1F1008"/>
+        </g>
+      </g>
+
+      <!-- Módulos de proyecto y nube -->
+      <g transform="translate(115, 730)">
+        <rect x="0" y="0" width="160" height="105" rx="18" fill="#2D170C" stroke="#DD6450" stroke-width="3"/>
+        <rect x="20" y="24" width="60" height="14" rx="7" fill="#F99490"/>
+        <rect x="20" y="50" width="120" height="10" rx="5" fill="#FFD7D9" opacity="0.7"/>
+        <rect x="20" y="70" width="90" height="10" rx="5" fill="#FFD7D9" opacity="0.5"/>
+      </g>
+
+      <g transform="translate(320, 760)">
+        <rect x="0" y="0" width="160" height="105" rx="18" fill="#2D170C" stroke="#F99490" stroke-width="3"/>
+        <circle cx="42" cy="42" r="16" fill="#DD6450"/>
+        <circle cx="80" cy="42" r="16" fill="#F99490"/>
+        <circle cx="118" cy="42" r="16" fill="#FFD7D9"/>
+        <rect x="28" y="74" width="104" height="10" rx="5" fill="#FFD7D9" opacity="0.8"/>
+      </g>
+
+      <g transform="translate(525, 730)">
+        <rect x="0" y="0" width="160" height="105" rx="18" fill="#2D170C" stroke="#FFD7D9" stroke-width="3"/>
+        <path d="M52 68 h56 a18 18 0 0 0 0 -36 a24 24 0 0 0 -46 -6 a16 16 0 0 0 -10 42 z" fill="#F99490" opacity="0.9"/>
+      </g>
+
+      <!-- Líneas de conexión -->
+      <line x1="195" y1="730" x2="340" y2="545" stroke="#F99490" stroke-width="2" stroke-dasharray="6 6" opacity="0.6"/>
+      <line x1="400" y1="760" x2="400" y2="565" stroke="#FFD7D9" stroke-width="2" stroke-dasharray="6 6" opacity="0.6"/>
+      <line x1="605" y1="730" x2="460" y2="545" stroke="#F99490" stroke-width="2" stroke-dasharray="6 6" opacity="0.6"/>
+    </svg>
+  </template>
+
+  <!-- Cabecera fija -->
+  <header class="topbar">
+    <div class="brand">
+      <button type="button" class="btn" id="btn-drawer" aria-expanded="false" aria-controls="index-drawer" aria-label="Abrir índice">☰ Índice</button>
+      <div class="brand-dot" aria-hidden="true">A</div>
+      <span>Antigravity V001</span>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="btn" id="btn-font-dec" aria-label="Reducir tamaño de letra">A-</button>
+      <button type="button" class="btn" id="btn-font-inc" aria-label="Aumentar tamaño de letra">A+</button>
+      <button type="button" class="btn" id="btn-theme" aria-label="Cambiar tema claro u oscuro">☀️</button>
+      <button type="button" class="btn" id="btn-print" aria-label="Imprimir tutorial">🖨️</button>
+    </div>
+
+    <div class="search-wrap">
+      <input type="search" id="search-input" class="search-input" placeholder="Buscar en el tutorial…" aria-label="Buscar en el tutorial">
+      <button type="button" class="btn btn-primary" id="btn-search">Buscar</button>
+    </div>
+  </header>
+
+  <!-- Resultados de búsqueda -->
+  <div id="search-results" role="region" aria-label="Resultados de búsqueda"></div>
+
+  <!-- Barra de pestañas escritorio -->
+  <nav class="tab-strip" id="tab-strip" aria-label="Secciones del tutorial"></nav>
+
+  <!-- Drawer índice móvil -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="drawer" id="index-drawer" aria-label="Índice del tutorial">
+    <div class="drawer-head">
+      <strong>Índice Maestro</strong>
+      <button type="button" class="btn" id="btn-drawer-close" aria-label="Cerrar índice">✕</button>
+    </div>
+    <ul class="nav-list" id="drawer-nav"></ul>
+  </aside>
+
+  <!-- Contenido principal por pestañas -->
+  <main id="main-content">
+
+    <!-- 1. INICIO -->
+    <section class="tab-panel active" data-tab="inicio" data-label="Inicio">
+      <div class="hero">
+        <div>
+          <span class="hero-author">by Rubén Sbarsky</span>
+          <h1>Google Antigravity: Tutorial y Guía Completa</h1>
+          <p>Aprende desde cero y sin conocimientos previos de programación a descargar, configurar y dominar <strong>Google Antigravity</strong> hasta un nivel profesional: trabajo en local, navegador integrado, habilidades externas, enjambres multiagente, automatizaciones en la nube y seguridad.</p>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:1rem;">
+            <button type="button" class="btn btn-primary" id="hero-open-index">☰ Ver índice</button>
+            <button type="button" class="btn" data-go="fundamentos" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.35);">Comenzar →</button>
+          </div>
+        </div>
+        <div class="hero-svg-box" id="hero-svg-slot"></div>
+      </div>
+
+      <div class="card">
+        <h2>Qué aprenderás en este tutorial</h2>
+        <div class="grid-2">
+          <div>
+            <ul style="margin:0; padding-left:1.2rem;">
+              <li>Entender la diferencia entre un chat convencional y trabajar con agentes autónomos.</li>
+              <li>Instalar y configurar Antigravity en Windows, macOS, Linux, ChromeOS, móvil y web.</li>
+              <li>Dominar permisos (<em>Request Review</em> y <em>Turbo</em>), modelos y comandos <code>/</code>.</li>
+              <li>Usar <code>/browser</code>, <em>skills</em> como HyperFrames y <code>/learn</code>.</li>
+            </ul>
+          </div>
+          <div>
+            <ul style="margin:0; padding-left:1.2rem;">
+              <li>Coordinar equipos con <code>/grill-me</code>, <code>/plan</code>, <code>/goal</code> y <code>/swarm</code>.</li>
+              <li>Trabajar desde el móvil con <em>Remote Control</em> y <em>Remote Agents</em> en la nube.</li>
+              <li>Programar tareas semanales con <code>/automation</code> y migrar desde Claude Code.</li>
+              <li>Practicar con <strong>10 casos prácticos</strong>, <strong>10 proyectos</strong> y <strong>33 preguntas Q&amp;A</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Lista de progreso inicial</h2>
+        <label class="ck-item"><input type="checkbox" data-ck="ini-1"> He revisado los requisitos de mi dispositivo y descargado Antigravity desde el sitio oficial.</label>
+        <label class="ck-item"><input type="checkbox" data-ck="ini-2"> He iniciado sesión con mi cuenta de Google y elegido el diseño <em>Knowledge Work</em>.</label>
+        <label class="ck-item"><input type="checkbox" data-ck="ini-3"> He creado mi primer proyecto local apuntando a una carpeta exclusiva.</label>
+      </div>
+    </section>
+
+    <!-- 2. FUNDAMENTOS E INSTALACIÓN -->
+    <section class="tab-panel" data-tab="fundamentos" data-label="Fundamentos e Instalación">
+      <div class="card">
+        <h2>1. Fundamentos: Qué es Google Antigravity y cómo funciona</h2>
+        <p><strong>Google Antigravity</strong> es la plataforma oficial de Google diseñada para trabajar con <strong>agentes de inteligencia artificial</strong>: sistemas capaces de dar pasos reales por sí mismos para completar un encargo completo (crear archivos en tu ordenador, usar herramientas externas, abrir un navegador, probar lo fabricado y corregir sus propios errores).</p>
+        <h3>Las tres diferencias prácticas frente a un chat convencional</h3>
+        <ol>
+          <li><strong>Acceso directo a tus carpetas y herramientas locales:</strong> con tus permisos, crea carpetas, genera programas, convierte archivos o guarda documentos directamente en tu ordenador.</li>
+          <li><strong>Reparto de trabajo entre varios agentes simultáneos:</strong> divide un proyecto entre agentes especializados (construcción y revisión) mientras observas el progreso.</li>
+          <li><strong>Capacidad de ejecución, prueba y autocorrección:</strong> ejecuta la primera versión, la abre en el navegador, pulsa botones y modifica archivos si detecta fallos.</li>
+        </ol>
+        <h3>El método en tres fases: Explica, Construye y Comprueba</h3>
+        <div class="callout">
+          <strong>1. Explica:</strong> define resultado final, formato y carpeta. · <strong>2. Construye:</strong> el agente planifica, crea y ejecuta. · <strong>3. Comprueba:</strong> verifica el archivo real abriéndolo y probando sus funciones.
+        </div>
+        <h3>Ecosistema de superficies</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Superficie</th><th>Qué es</th><th>Para quién es ideal</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Antigravity App</strong></td><td>Aplicación de escritorio con interfaz visual, panel de archivos y navegador integrado.</td><td>Principiantes y usuarios de archivos locales.</td></tr>
+              <tr><td><strong>Antigravity Web</strong></td><td>Versión en navegador en <code>antigravity.google.com</code> sin instalación.</td><td><em>Remote Agents</em> en la nube y control remoto.</td></tr>
+              <tr><td><strong>Antigravity Mobile</strong></td><td>App nativa para Android, iOS y iPadOS.</td><td>Supervisar tareas y aprobar permisos en movilidad.</td></tr>
+              <tr><td><strong>Antigravity CLI (<code>agy</code>)</strong></td><td>Herramienta de línea de comandos para terminal.</td><td>Usuarios técnicos y desarrolladores.</td></tr>
+              <tr><td><strong>IDE y Extensiones</strong></td><td>Editor independiente y complementos para VS Code, JetBrains, Xcode, etc.</td><td>Programadores que trabajan en su editor habitual.</td></tr>
+              <tr><td><strong>Antigravity SDK</strong></td><td>Librería de Python (<code>google-antigravity</code>).</td><td>Equipos técnicos que automatizan flujos por código.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Requisitos, Descarga, Instalación y Configuración Inicial</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Plataforma</th><th>Requisitos mínimos oficiales</th><th>Notas de instalación</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Windows</strong></td><td>Windows 10 (64 bits) o Windows 11.</td><td>Instalador <code>.exe</code> para x64 y ARM64.</td></tr>
+              <tr><td><strong>macOS</strong></td><td>macOS 13 (Ventura) o posterior.</td><td>Apple Silicon e Intel mediante <code>.dmg</code>.</td></tr>
+              <tr><td><strong>Linux</strong></td><td><code>glibc &gt;= 2.28</code> y <code>glibcxx &gt;= 3.4.25</code>.</td><td>Paquetes <code>.deb</code>, <code>.AppImage</code> y <code>.tar.gz</code>.</td></tr>
+              <tr><td><strong>ChromeOS</strong></td><td>Entorno Linux o Chrome moderno.</td><td><code>.deb</code> en Linux o web <code>antigravity.google.com</code>.</td></tr>
+              <tr><td><strong>Android / iOS / iPadOS</strong></td><td>Android 14+ · iOS/iPadOS 26+.</td><td>Google Play Store / App Store (con biometría).</td></tr>
+              <tr><td><strong>Web</strong></td><td>Navegador moderno.</td><td>Sin instalación; cuenta de Google.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ol>
+          <li>Entra en <a href="https://antigravity.google" target="_blank" rel="noopener noreferrer">antigravity.google</a> o <a href="https://antigravity.google/download" target="_blank" rel="noopener noreferrer">antigravity.google/download</a> y descarga el instalador de tu sistema.</li>
+          <li>Instala la aplicación y abre sesión con tu cuenta de Google (o Google Workspace / Gemini Enterprise).</li>
+          <li>Elige el diseño <strong>Knowledge Work</strong> para ocultar código innecesario. Puedes cambiarlo en cualquier momento desde <strong>Settings &gt; General &gt; Interface Layout &gt; Knowledge Work</strong>.</li>
+          <li>Crea tu primer proyecto local con el botón <strong>+ / New Project &gt; Add Folder &gt; Create</strong> apuntando a una carpeta exclusiva.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3. CONTROL DEL AGENTE Y COMANDOS -->
+    <section class="tab-panel" data-tab="control" data-label="Control y Comandos">
+      <div class="card">
+        <h2>Permisos, Modelos, @ y Comandos (<code>/</code>)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Modo de permiso</th><th>Comportamiento</th><th>Cuándo usarlo</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Request Review</strong></td><td>Se detiene y muestra tarjeta de aprobación antes de acciones relevantes.</td><td>Recomendado al empezar o en proyectos delicados.</td></tr>
+              <tr><td><strong>Turbo</strong></td><td>Mayor autonomía reduciendo aprobaciones intermedias (no acelera la IA).</td><td>Cuando confías en el proyecto y trabajas en carpeta aislada.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>En <strong>Antigravity CLI</strong> puedes alternar con <code>Shift + Tab</code> entre <code>default</code>, <code>accept-edits</code>, <code>auto</code> (con <em>sandbox</em>) y <code>plan</code>.</p>
+        <h3>Selección de modelos</h3>
+        <ul>
+          <li><strong>Gemini Hydrogen y Gemini Helium:</strong> rápidos y ligeros, incluidos desde el plan gratuito.</li>
+          <li><strong>Gemini Neon y Gemini Carbon:</strong> modelos insignia de mayor análisis (planes Pro y Ultra).</li>
+          <li><strong>Claude Sonnet 5.5 y Opus 5.5:</strong> disponibles en planes de pago compatibles.</li>
+          <li><strong>Orchestrator:</strong> combina dos modelos en un mismo chat (por ejemplo, Neon planifica/revisa y Hydrogen ejecuta).</li>
+        </ul>
+        <h3>Menciones y atajos</h3>
+        <p>Usa <strong><code>@</code></strong> para referenciar archivos o carpetas del proyecto, el icono de <strong>micrófono</strong> para dictar por voz y el <strong>panel lateral derecho</strong> para ver resultados y el navegador integrado.</p>
+      </div>
+
+      <div class="card">
+        <h2>Catálogo completo de comandos integrados (<code>/</code>)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Categoría</th><th>Comando</th><th>Función principal</th></tr></thead>
+            <tbody>
+              <tr><td>Planificación</td><td><code>/plan</code></td><td>Redacta un plan paso a paso antes de modificar archivos.</td></tr>
+              <tr><td>Planificación</td><td><code>/grill-me</code></td><td>Te entrevista con preguntas concretas antes de planificar.</td></tr>
+              <tr><td>Ejecución</td><td><code>/goal</code></td><td>Ciclo autónomo de construcción, prueba y corrección hasta verificar el objetivo.</td></tr>
+              <tr><td>Ejecución</td><td><code>/swarm</code></td><td>Reparte el trabajo entre varios agentes paralelos con un verificador.</td></tr>
+              <tr><td>Ejecución</td><td><code>/browser</code></td><td>Control real del navegador integrado (clics, formularios, capturas).</td></tr>
+              <tr><td>Ejecución</td><td><code>/automation</code></td><td>Crea tareas programadas recurrentes desde <em>Automations</em>.</td></tr>
+              <tr><td>Ejecución</td><td><code>/schedule</code></td><td>Programa ejecuciones diferidas dentro de la conversación.</td></tr>
+              <tr><td>Ejecución</td><td><code>/teamwork</code></td><td>Equipo persistente para proyectos largos (planes de pago).</td></tr>
+              <tr><td>Ejecución</td><td><code>/boost</code></td><td>Razonamiento profundo multiagente (planes de pago).</td></tr>
+              <tr><td>Ejecución</td><td><code>/run-workflow</code></td><td>Orquesta agentes mediante script Python.</td></tr>
+              <tr><td>Ayuda</td><td><code>/btw</code></td><td>Pregunta lateral de solo lectura sin interrumpir la tarea actual.</td></tr>
+              <tr><td>Ayuda</td><td><code>/antigravity-guide</code></td><td>Resuelve dudas sobre el propio Antigravity.</td></tr>
+              <tr><td>Ayuda</td><td><code>/generative_ui</code></td><td>Crea widgets interactivos en el panel lateral.</td></tr>
+              <tr><td>Sesión</td><td><code>/compact</code></td><td>Resume el historial sin tocar tus archivos.</td></tr>
+              <tr><td>Sesión</td><td><code>/diff</code></td><td>Visor interactivo de diferencias (CLI).</td></tr>
+              <tr><td>Personalización</td><td><code>/learn</code></td><td>Propone guardar reglas o <em>skills</em> a partir de tus correcciones.</td></tr>
+              <tr><td>Personalización</td><td><code>/plugin</code></td><td>Gestiona complementos y <em>Marketplace</em>.</td></tr>
+              <tr><td>Personalización</td><td><code>/theme</code></td><td>Cambia el tema visual.</td></tr>
+              <tr><td>Migración</td><td><code>/migrate-agent-settings</code></td><td>Importa configuración desde Claude Code.</td></tr>
+              <tr><td>Cuenta</td><td><code>/usage</code></td><td>Muestra cuota y límites en la CLI (en App: <em>View Usage</em>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LOCAL, SKILLS Y MULTIAGENTE -->
+    <section class="tab-panel" data-tab="local-multiagente" data-label="Local, Skills y Multiagente">
+      <div class="card">
+        <h2>Trabajo en Local, Navegador Integrado y Skills Externas</h2>
+        <ul>
+          <li><strong>Seguridad en carpetas locales:</strong> usa una carpeta exclusiva, coloca <strong>copias</strong> en una subcarpeta de entrada y pide guardar los resultados en otra subcarpeta de salida.</li>
+          <li><strong>Navegador integrado (<code>/browser</code>):</strong> permite abrir URLs, elegir tallas/colores, validar webs propias y tomar capturas. Incluye siempre límites claros como <em>«No compres nada»</em>.</li>
+          <li><strong>Skills externas (ejemplo HyperFrames):</strong> requiere <strong>Node.js LTS</strong>. Ejecuta en la terminal dentro de la carpeta del proyecto:</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-head"><span>Terminal — Instalar HyperFrames</span><button type="button" class="copy-btn">Copiar</button></div>
+          <pre>npx skills add heygen-com/hyperframes</pre>
+        </div>
+        <p>Selecciona <em>Core Skills</em>, <em>Antigravity</em> y alcance de proyecto. Después, <strong>abre una conversación nueva</strong> en ese proyecto para que reconozca <code>/hyperframes</code>. Usa <code>/learn</code> al finalizar para guardar tu estilo aprobado.</p>
+      </div>
+
+      <div class="card">
+        <h2>Coordinación Multiagente y Mantenimiento de Contexto</h2>
+        <ul>
+          <li><strong><code>/grill-me</code> + <code>/plan</code>:</strong> aclara decisiones y aprueba el plan antes de tocar archivos.</li>
+          <li><strong><code>/goal</code>:</strong> mantiene un ciclo de prueba y corrección hasta verificar el resultado (se detiene diciendo <em>«Cancela el objetivo actual»</em>).</li>
+          <li><strong><code>/swarm</code>:</strong> varios trabajadores en paralelo y un verificador. <strong>Regla de oro:</strong> delimita qué carpeta toca cada agente o pide copias de trabajo separadas (<em>worktrees</em>).</li>
+          <li><strong><code>/btw</code>:</strong> consulta el estado en una bifurcación de solo lectura sin interrumpir.</li>
+          <li><strong>Queued Messages:</strong> deja una instrucción en cola para que se ejecute al terminar el turno actual.</li>
+          <li><strong><code>/compact</code>:</strong> libera memoria de contexto resumiendo la conversación sin modificar tus archivos.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5. NUBE, PLANES Y SEGURIDAD -->
+    <section class="tab-panel" data-tab="nube-planes" data-label="Nube, Planes y Seguridad">
+      <div class="card">
+        <h2>Movilidad, Nube, Automatizaciones y Migración</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Característica</th><th>Remote Control (tu PC)</th><th>Remote Agents (la nube)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Dónde se ejecuta</strong></td><td>En tu ordenador local.</td><td>En la nube de Google.</td></tr>
+              <tr><td><strong>Estado del PC</strong></td><td>Debe estar encendido, despierto y conectado.</td><td>Puede estar totalmente apagado.</td></tr>
+              <tr><td><strong>Acceso a archivos</strong></td><td>Accede a carpetas y <em>skills</em> locales.</td><td>Adjuntar archivos, GitHub o Drive.</td></tr>
+              <tr><td><strong>Activación</strong></td><td><em>Settings &gt; Application &gt; Enable Remote Control</em>.</td><td><code>antigravity.google.com</code> o app móvil.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Migración desde Claude Code</h3>
+        <p>Usa <code>/migrate-agent-settings</code> en la App para importar <em>skills</em>, comandos, agentes, conexiones MCP y <code>CLAUDE.md</code> en un plugin reversible. Para importar plugins instalados ejecuta en la CLI:</p>
+        <div class="code-block">
+          <div class="code-head"><span>Terminal — Importar plugins de Claude Code</span><button type="button" class="copy-btn">Copiar</button></div>
+          <pre>agy plugin import claude</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Planes, Cuotas y Seguridad</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Plan</th><th>Coste aprox.</th><th>Modelos y funciones clave</th><th>Renovación</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Individual (Gratis)</strong></td><td>$0/mes</td><td>Hydrogen y Helium. App, Mobile, Web, CLI, IDE, <code>/browser</code>, <code>/swarm</code>, <code>/goal</code>.</td><td>Semanal</td></tr>
+              <tr><td><strong>Google AI Pro</strong></td><td>$19.99/mes</td><td>Añade Neon, Carbon, Orchestrator, Claude 5.5, <code>/boost</code>, <code>/teamwork</code> y nube.</td><td>Cada 5 h (tope semanal)</td></tr>
+              <tr><td><strong>Google AI Ultra</strong></td><td>$99.99 o $199.99/mes</td><td>Mismos modelos con las cuotas más altas y prioridad.</td><td>Cada 5 h (máximo)</td></tr>
+              <tr><td><strong>Team / Enterprise</strong></td><td>Desde $20 / $30 usuario</td><td>Control centralizado y no entrenamiento con datos de empresa.</td><td>Por usuario / compartida</td></tr>
+              <tr><td><strong>Gemini API Key</strong></td><td>Pago por uso</td><td>Facturación flexible por tokens.</td><td>Presupuesto API</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Consulta tu consumo en <strong>Model selector &gt; View Usage</strong> o con <code>/usage</code> en CLI. Regla estricta de seguridad: <strong>Deny &gt; Ask &gt; Allow</strong>, complementada con <em>Terminal Sandbox</em> en modos autónomos de terminal.</p>
+      </div>
+    </section>
+
+    <!-- 6. 10 CASOS PRÁCTICOS -->
+    <section class="tab-panel" data-tab="casos" data-label="10 Casos Prácticos">
+      <div class="card">
+        <h2>10 Ejemplos Prácticos Paso a Paso</h2>
+        <p>Extraídos directamente del tutorial y la guía práctica de Migue Baena IA:</p>
+        <div id="casos-list"></div>
+      </div>
+    </section>
+
+    <!-- 7. 10 PROYECTOS -->
+    <section class="tab-panel" data-tab="proyectos" data-label="10 Proyectos">
+      <div class="card">
+        <h2>10 Proyectos Integradores (De Principiante a PRO)</h2>
+        <div id="proyectos-list"></div>
+      </div>
+    </section>
+
+    <!-- 8. PROMPTS -->
+    <section class="tab-panel" data-tab="prompts" data-label="Prompts">
+      <div class="card">
+        <h2>Catálogo Completo de Prompts del Tutorial</h2>
+        <p>Todos los prompts exactos listos para copiar y adaptar:</p>
+        <div id="prompts-list"></div>
+      </div>
+    </section>
+
+    <!-- 9. 33 PREGUNTAS -->
+    <section class="tab-panel" data-tab="qa" data-label="33 Preguntas (Q&A)">
+      <div class="card">
+        <h2>Banco de 33 Preguntas y Respuestas</h2>
+        <p>Pulsa en cada pregunta para desplegar la respuesta.</p>
+        <h3>Nivel 1: Básico (1–11)</h3>
+        <div id="qa-n1"></div>
+        <h3>Nivel 2: Avanzado (12–22)</h3>
+        <div id="qa-n2"></div>
+        <h3>Nivel 3: PRO (23–33)</h3>
+        <div id="qa-n3"></div>
+      </div>
+    </section>
+
+    <!-- 10. ERRORES -->
+    <section class="tab-panel" data-tab="errores" data-label="Errores y Límites">
+      <div class="card">
+        <h2>Buenas Prácticas, Limitaciones y Solución de Problemas</h2>
+        <h3>Los cinco hábitos esenciales</h3>
+        <ol>
+          <li><strong>Define el resultado terminado:</strong> archivo, formato y carpeta exacta.</li>
+          <li><strong>Pide pruebas concretas:</strong> archivos reales, botones, audio y restauración de vistas.</li>
+          <li><strong>Reparte con límites claros:</strong> una carpeta por agente en <code>/swarm</code> o copias separadas.</li>
+          <li><strong>Elige el modelo adecuado:</strong> Neon/Carbon para planificar y revisar; Hydrogen para ejecutar.</li>
+          <li><strong>Describe exactamente lo que falla:</strong> botón pulsado, resultado esperado, resultado real y captura.</li>
+        </ol>
+        <h3>Diagnóstico de problemas frecuentes</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Problema detectado</th><th>Solución</th></tr></thead>
+            <tbody>
+              <tr><td>No aparece una opción o función</td><td>Actualiza la app, verifica si estás en escritorio o web, tipo de cuenta y plan.</td></tr>
+              <tr><td>No detecta <code>/hyperframes</code></td><td>Comprueba <code>.agents/skills</code>, Node.js LTS y abre una <strong>conversación nueva</strong>.</td></tr>
+              <tr><td>Chrome rechaza la extensión</td><td>Elige la carpeta que contiene <code>manifest.json</code> en <em>Cargar descomprimida</em>.</td></tr>
+              <tr><td>El móvil no ve el PC</td><td>Misma cuenta Google, <em>Remote Control</em> activado y PC encendido con internet.</td></tr>
+              <tr><td>Dice que terminó pero falla</td><td>Prueba siempre el archivo real fuera del chat antes de darlo por cerrado.</td></tr>
+              <tr><td>Conversación lenta o confusa</td><td>Ejecuta <code>/compact</code> para resumir sin tocar archivos.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. GLOSARIO -->
+    <section class="tab-panel" data-tab="glosario" data-label="Glosario">
+      <div class="card">
+        <h2>Glosario de Términos Esenciales</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Término</th><th>Definición sencilla</th></tr></thead>
+            <tbody id="glosario-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. FUENTES -->
+    <section class="tab-panel" data-tab="fuentes" data-label="Fuentes">
+      <div class="card">
+        <h2>Fuentes Fiables y Enlaces Oficiales</h2>
+        <h3>Documentación oficial de Google Antigravity</h3>
+        <ul>
+          <li><a href="https://antigravity.google" target="_blank" rel="noopener noreferrer">Portal principal y descarga oficial — antigravity.google</a></li>
+          <li><a href="https://antigravity.google/download" target="_blank" rel="noopener noreferrer">Descarga directa de instaladores — antigravity.google/download</a></li>
+          <li><a href="https://antigravity.google.com" target="_blank" rel="noopener noreferrer">Aplicación web oficial — antigravity.google.com</a></li>
+          <li><a href="https://antigravity.google/docs/getting-started/" target="_blank" rel="noopener noreferrer">Documentación de inicio rápido</a></li>
+          <li><a href="https://antigravity.google/docs/slash-commands/" target="_blank" rel="noopener noreferrer">Documentación de comandos integrados (/)</a></li>
+          <li><a href="https://antigravity.google/pricing/" target="_blank" rel="noopener noreferrer">Planes y precios</a> · <a href="https://antigravity.google/docs/plans/" target="_blank" rel="noopener noreferrer">Cuotas y límites</a></li>
+          <li><a href="https://antigravity.google/docs/permissions/" target="_blank" rel="noopener noreferrer">Permisos y seguridad</a></li>
+          <li><a href="https://antigravity.google/terms" target="_blank" rel="noopener noreferrer">Términos del servicio</a></li>
+          <li><a href="https://cloud.google.com/blog/topics/developers-practitioners/run-swarm-and-orchestrator-in-antigravity-as-a-team" target="_blank" rel="noopener noreferrer">Blog oficial de Google Cloud sobre /swarm y Orchestrator</a></li>
+        </ul>
+        <h3>Materiales proporcionados por el usuario</h3>
+        <ul>
+          <li>Documento fuente: <code>antigravity-tutorial-guia-completa.md</code></li>
+          <li>Vídeo tutorial de referencia (Migue Baena IA): <a href="https://youtube.com/watch?v=Ge2cWYMgd_0&is=b-SJZXLMXlwkWX_q" target="_blank" rel="noopener noreferrer">Google ha REINVENTADO Antigravity (Tutorial desde CERO)</a></li>
+          <li>Guía práctica escrita: <em>Guia-Antigravity-Migue-Baena.pdf</em> (revisión de diciembre de 2026)</li>
+          <li>Ruta interna de Chrome: <code>chrome://extensions/</code></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 13. CRÉDITOS -->
+    <section class="tab-panel" data-tab="creditos" data-label="Créditos">
+      <div class="card credits-box">
+        <h2>Google Antigravity: Tutorial y Guía Completa</h2>
+        <div class="hero-svg-box" id="credits-svg-slot" style="margin:1rem auto;"></div>
+        <p style="font-size:0.85rem; color:var(--text-muted);">Ilustración vectorial original del ecosistema Google Antigravity: núcleo orbital con agentes conectados sobre módulos locales y nube.</p>
+        <div class="author-big">Rubén Sbarsky</div>
+        <p><strong>Autor del tutorial</strong></p>
+        <p>Versión: <strong>V001</strong> · Método: <strong>SKILL-tutorial-html-profesional-v3.0.0</strong></p>
+        <p>Fecha de creación fijada: <strong>31 de diciembre de 2026, 12:49 CET</strong></p>
+        <p style="font-size:0.85rem; color:var(--text-muted);">Lema: VENI, VIDI, COGITAVI.</p>
+      </div>
+    </section>
+
+    <div class="pager">
+      <button type="button" class="btn" id="btn-prev">← Anterior</button>
+      <button type="button" class="btn btn-primary" id="btn-next">Siguiente →</button>
+    </div>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         DATOS DEL TUTORIAL (Casos, Proyectos, Prompts, 33 Q&A, Glosario)
+         ===================================================================== */
+      const CASOS = [
+        { t: '1. Conversor de fotos HEIC a JPG (FotoLista para Windows)', o: 'Crear una app .exe para Windows que convierta fotos HEIC a JPG sin tocar originales.', p: 'Carpeta FotoLista con subcarpeta fotos-prueba (copias) → /grill-me → /plan → construir FotoLista.exe → probar conversión y verificar originales intactos.' },
+        { t: '2. Personalización de zapatillas Nike P-6000 con /browser', o: 'Configurar un producto en una tienda web sin comprar nada.', p: 'Usar /browser para abrir Nike España, elegir talla 43, base blanca, detalles azules, cordones y suela blancos, texto MIGUEBAENA y máximo 160 €.' },
+        { t: '3. Corrección puntual en el navegador sin rehacer', o: 'Corregir un único detalle visual en el configurador.', p: 'Pedir en el mismo chat que corrija solo el color de los cordones conservando el resto del diseño y volviendo a validar talla y precio.' },
+        { t: '4. Short educativo en MP4 con HyperFrames', o: 'Producir un vídeo vertical 1080×1920 con voz y subtítulos.', p: 'Instalar Node.js LTS y npx skills add heygen-com/hyperframes → abrir conversación nueva → usar /hyperframes → verificar el MP4 fuera de Antigravity.' },
+        { t: '5. Estandarización de estilo audiovisual con /learn', o: 'Conservar paleta, subtítulos y voz aprobados.', p: 'Ejecutar /learn en la misma conversación, revisar la propuesta de regla generada y confirmarla para guardarla en el proyecto.' },
+        { t: '6. Extensión de Chrome YouTube Foco', o: 'Ocultar recomendaciones, Shorts y sugerencias en YouTube.', p: 'Proyecto Mis Extensiones en modo Turbo → generar Manifest V3 en youtube-foco → cargar descomprimida en chrome://extensions/.' },
+        { t: '7. Extensión de lectura MiKiosco', o: 'Modo lectura limpio y lista local de noticias en MARCA.', p: 'Generar Manifest V3 en mi-kiosco respetando muros de pago y con botón de volver a la vista original → probar guardado y reapertura.' },
+        { t: '8. Verificación paralela con /goal y /swarm', o: 'Auditar y corregir ambas extensiones con agentes en paralelo.', p: 'Ejecutar /goal /swarm (un agente por carpeta y un revisor), consultar con /btw y dejar tarea final en Queued Messages.' },
+        { t: '9. Investigación en la nube con Remote Conversations', o: 'Investigar novedades con el ordenador apagado.', p: 'Cambiar a Remote Conversations o antigravity.google.com, pedir 3 novedades oficiales y leer el informe desde el móvil.' },
+        { t: '10. Informe semanal automático con /automation', o: 'Recibir un resumen cada lunes a las 9:00 (Europe/Madrid).', p: 'En Automations > Create with Prompt, indicar ejecución en la nube y pulsar Run Now para validar la primera entrega.' }
+      ];
+
+      const PROYECTOS = [
+        { n: '1. Organizador seguro de archivos locales', d: 'Básico', desc: 'Renombrar y ordenar copias por tipo en carpeta de salida con /plan y Request Review.' },
+        { n: '2. Comparador de precios con /browser', d: 'Básico', desc: 'Buscar un producto con 3 filtros y extraer resumen sin comprar.' },
+        { n: '3. Guía visual interactiva con @ y /generative_ui', d: 'Básico', desc: 'Referenciar apuntes con @ y generar un explicador visual en el panel lateral.' },
+        { n: '4. Serie de dos Shorts con estilo unificado', d: 'Intermedio', desc: 'Generar un primer Short con /hyperframes, guardar reglas con /learn y crear el segundo.' },
+        { n: '5. Extensión de Chrome personalizada', d: 'Intermedio', desc: 'Manifest V3 sin compilación en modo Turbo con interruptor on/off.' },
+        { n: '6. Flujo estricto con /grill-me y /plan', d: 'Intermedio', desc: 'Obligar al agente a hacer 5 preguntas antes de planificar una herramienta sencilla.' },
+        { n: '7. Supervisión móvil con Remote Control', d: 'Intermedio', desc: 'Lanzar tarea local y aprobar un permiso o consultar /btw desde el teléfono.' },
+        { n: '8. Auditoría multiagente con /swarm y /goal', d: 'Avanzado', desc: 'Dos subcarpetas independientes, un agente por carpeta y un verificador.' },
+        { n: '9. Observatorio semanal en la nube', d: 'Avanzado', desc: 'Automatización semanal con /automation y prueba inicial Run Now.' },
+        { n: '10. Flujo híbrido con Orchestrator y migración', d: 'PRO', desc: 'Combinar Neon y Hydrogen o probar /migrate-agent-settings desde Claude Code.' }
+      ];
+
+      const PROMPTS = [
+        { cat: 'Planificación', txt: '/grill-me Hazme hasta tres preguntas antes de preparar el plan' },
+        { cat: 'Planificación', txt: '/plan' },
+        { cat: 'App local (FotoLista)', txt: 'Construye FotoLista con este diseño y el plan acordado. Genera el .exe para Windows, pruébalo e indícame dónde lo has guardado.' },
+        { cat: 'Navegador (/browser)', txt: '/browser Abre el personalizador de las Nike P-6000 By You en Nike España. Talla 43, base blanca, detalles azules, cordones y suela blancos. Añade MIGUEBAENA en la lengüeta. Máximo 160 €. Muéstrame el diseño y el precio en la web. No compres nada.' },
+        { cat: 'Corrección puntual', txt: 'Los cordones deben ser blancos. Corrige solo ese detalle, conserva el resto del diseño y vuelve a comprobar talla y presupuesto.' },
+        { cat: 'Vídeo (HyperFrames)', txt: '/hyperframes Crea un Short original sobre por qué una rueda parece girar hacia atrás en un vídeo. Duración de 55 a 65 segundos, vertical 1080 x 1920, 30 fps, voz en español de España, subtítulos sincronizados y música discreta.' },
+        { cat: 'Aprendizaje (/learn)', txt: '/learn Propón una regla para mantener en este proyecto la paleta, los subtítulos y el estilo del Short aprobado.' },
+        { cat: 'Extensión YouTube Foco', txt: 'Crea YouTube Foco, una extensión de Chrome Manifest V3, sin compilación. Guarda todo en youtube-foco. Incluye un interruptor general y tres independientes: ocultar recomendaciones de inicio, Shorts y sugerencias junto al vídeo. Conserva buscador, suscripciones y reproductor. En inicio, muestra accesos al buscador y a suscripciones. Guarda los ajustes y aplícalos al instante en las pestañas abiertas. Al desactivar, restaura la vista normal. Añade iconos e instrucciones para cargarla y probarla.' },
+        { cat: 'Extensión MiKiosco', txt: 'Crea MiKiosco, una extensión de Chrome Manifest V3, sin compilación. Guarda todo en mi-kiosco. En MARCA, añade una vista limpia con titulares, fotos y enlaces, ocultando publicidad y elementos que distraigan. Incluye un modo lectura para artículos y una lista local de noticias guardadas con título y URL, que pueda reabrir y borrar. Respeta los muros de pago. Añade un botón para volver a la página original. Guarda los ajustes, incluye iconos e instrucciones de instalación y comprueba las funciones.' },
+        { cat: 'Multiagente (/goal /swarm)', txt: '/goal /swarm Verifica las dos extensiones: ocultar y restaurar YouTube; leer, guardar y reabrir noticias en MiKiosco. Un agente por extensión y otro revisor. Cada trabajador modifica solo su carpeta. Corrige los fallos y entrega las pruebas.' },
+        { cat: 'Cola (Queued Messages)', txt: 'Al terminar, prepara una guía breve de instalación' },
+        { cat: 'Consulta lateral (/btw)', txt: '/btw ¿Qué has comprobado y qué falta?' },
+        { cat: 'Detener objetivo', txt: 'Cancela el objetivo actual' },
+        { cat: 'Nube (Remote)', txt: 'Investiga tres novedades de Antigravity de las últimas dos semanas. Explica para qué sirve cada una e incluye sus enlaces oficiales.' },
+        { cat: 'Automatización (/automation)', txt: '/automation Cada lunes a las 9:00, hora de Madrid, busca tres novedades de Antigravity publicadas en los últimos siete días. Usa fuentes oficiales y prepara un resumen en español con su utilidad y enlaces. Si hay menos de tres, incluye solo las que encuentres. Ejecuta la tarea en la nube.' },
+        { cat: 'Contexto (/compact)', txt: '/compact' },
+        { cat: 'Migración', txt: '/migrate-agent-settings Importa mi configuración de Claude Code.' }
+      ];
+
+      const QA_N1 = [
+        ['¿Qué es Google Antigravity?', 'La plataforma de Google para trabajar con agentes de IA capaces de planificar pasos, crear archivos, usar herramientas, navegar y comprobar resultados.'],
+        ['¿Necesito saber programar?', 'No. Basta con describir el objetivo en lenguaje natural y revisar los resultados entregados.'],
+        ['¿En qué se diferencia de un chat normal?', 'Accede a carpetas locales, reparte trabajo entre varios agentes y ejecuta/prueba lo que construye.'],
+        ['¿Dónde se descarga oficialmente?', 'En antigravity.google o antigravity.google/download para Windows, macOS, Linux, ChromeOS, Android e iOS/iPadOS.'],
+        ['¿Qué hago si veo demasiado código?', 'Cambiar a Settings > General > Interface Layout > Knowledge Work.'],
+        ['¿Para qué sirve un proyecto local?', 'Para delimitar la carpeta donde el agente lee archivos de entrada y guarda los resultados.'],
+        ['¿Para qué sirve el símbolo @?', 'Para referenciar directamente un archivo o carpeta del proyecto en el prompt.'],
+        ['¿Qué hace Request Review?', 'Se detiene y pide tu autorización mediante tarjeta antes de acciones relevantes.'],
+        ['¿Turbo acelera la velocidad de la IA?', 'No. Solo reduce las confirmaciones intermedias dando mayor autonomía.'],
+        ['¿Un encargo largo anula los permisos?', 'No. Si hay una operación sensible, el agente se detiene y pide confirmación.'],
+        ['¿Qué precaución tomar al editar fotos o archivos?', 'Trabajar siempre sobre copias en una carpeta de entrada separada de la de salida.']
+      ];
+
+      const QA_N2 = [
+        ['¿Cuáles son las tres fases recomendadas?', 'Explica, Construye y Comprueba.'],
+        ['¿Para qué sirve combinar /grill-me con /plan?', 'Para aclarar detalles con preguntas concretas antes de redactar el plan y tocar archivos.'],
+        ['¿Qué permite /browser?', 'Controlar el navegador integrado para abrir webs, rellenar formularios, comprobar precios y tomar capturas.'],
+        ['¿Qué requisito previo necesita HyperFrames?', 'Node.js LTS para ejecutar npx skills add heygen-com/hyperframes.'],
+        ['¿Por qué no detecta /hyperframes recién instalado?', 'Porque hay que abrir una conversación nueva dentro del proyecto para cargar .agents/skills.'],
+        ['¿Qué hace /learn?', 'Propone guardar tus preferencias y correcciones aprobadas como regla o skill tras tu confirmación.'],
+        ['¿Cómo se carga una extensión en Chrome?', 'En chrome://extensions/, activando Modo de desarrollador > Cargar descomprimida y eligiendo la carpeta con manifest.json.'],
+        ['¿Qué hace /btw?', 'Envía una pregunta lateral de solo lectura sin interrumpir la tarea principal.'],
+        ['¿Qué es Queued Messages?', 'Mensajes dejados en cola que se ejecutan automáticamente al terminar el turno actual.'],
+        ['¿Qué hace /compact?', 'Resume el historial de una conversación larga sin modificar ni borrar archivos.'],
+        ['¿Cómo se detiene /goal?', 'Escribiendo «Cancela el objetivo actual» o pulsando detener.']
+      ];
+
+      const QA_N3 = [
+        ['¿Diferencia entre /swarm y Orchestrator?', '/swarm coordina varios agentes en paralelo con un verificador; Orchestrator combina dos modelos en un mismo chat.'],
+        ['¿Qué precaución exige /swarm?', 'Delimitar qué carpeta toca cada agente o usar copias separadas (worktrees).'],
+        ['¿Diferencia entre Remote Control y Remote Agents?', 'Remote Control dirige tu PC encendido; Remote Agents se ejecuta en la nube con el PC apagado.'],
+        ['¿La nube accede a mis carpetas locales?', 'No. Debes adjuntar archivos, Drive o repositorios de GitHub.'],
+        ['¿Cómo programar una tarea con el PC apagado?', 'Con /automation en antigravity.google.com indicando ejecución en la nube y zona horaria.'],
+        ['¿Qué importa /migrate-agent-settings?', 'Skills, comandos, agentes, MCP y CLAUDE.md en un plugin reversible. Los plugins instalados requieren agy plugin import claude.'],
+        ['¿Qué añade Google AI Pro?', 'Gemini Neon, Carbon, Orchestrator, Claude 5.5, /boost, /teamwork y recargas cada 5 h.'],
+        ['¿Cómo se mide y consulta la cuota?', 'Por volumen de trabajo de los agentes. Se ve en View Usage o con /usage en CLI.'],
+        ['¿Para qué sirven /boost y /teamwork?', '/boost para razonamiento profundo multiagente; /teamwork para proyectos largos de varios días.'],
+        ['¿Precedencia de reglas de seguridad?', 'Deny > Ask > Allow, junto al Terminal Sandbox en CLI.'],
+        ['¿Privacidad en Team/Enterprise vs personal?', 'En Team/Enterprise Google no entrena con datos de empresa por defecto; en cuentas personales revisa los términos vigentes.']
+      ];
+
+      const GLOSARIO = [
+        ['Agente', 'IA capaz de planificar pasos, crear archivos, usar herramientas y verificar resultados por sí misma.'],
+        ['Antigravity App', 'Aplicación de escritorio para Windows, macOS y Linux con navegador integrado.'],
+        ['Antigravity CLI (agy)', 'Versión de línea de comandos para terminal.'],
+        ['Knowledge Work', 'Diseño de interfaz simplificado centrado en documentos y resultados.'],
+        ['Manifest V3', 'Estándar moderno y oficial de Google Chrome para extensiones.'],
+        ['MCP', 'Model Context Protocol: conecta agentes con herramientas externas.'],
+        ['Orchestrator', 'Combina dos modelos en un chat: uno planifica/revisa y otro ejecuta.'],
+        ['Queued Messages', 'Mensajes en espera que se ejecutan al concluir el turno actual.'],
+        ['Remote Agents', 'Agentes en la nube que siguen trabajando con tu PC apagado.'],
+        ['Remote Control', 'Control desde móvil o web de una sesión en tu PC encendido.'],
+        ['Request Review', 'Modo seguro que pide aprobación antes de acciones relevantes.'],
+        ['Skill', 'Paquete reutilizable de instrucciones y herramientas (ej. HyperFrames).'],
+        ['Terminal Sandbox', 'Entorno aislado que protege archivos sensibles fuera del proyecto.'],
+        ['Turbo', 'Modo de mayor autonomía con menos confirmaciones intermedias.'],
+        ['Worktree', 'Copia aislada de trabajo para evitar que agentes en paralelo se sobrescriban.']
+      ];
+
+      /* =====================================================================
+         RENDERIZADO DE DATOS Y MONTAJE DE SVG
+         ===================================================================== */
+      function mountSvg(containerId, uid) {
+        const slot = document.getElementById(containerId);
+        const tpl = document.getElementById('svg-src');
+        if (!slot || !tpl) return;
+        slot.innerHTML = tpl.innerHTML.replace(/__ID__/g, uid);
+      }
+
+      function renderAll() {
+        mountSvg('hero-svg-slot', 'hero');
+        mountSvg('credits-svg-slot', 'cred');
+
+        const casosEl = document.getElementById('casos-list');
+        if (casosEl) {
+          casosEl.innerHTML = CASOS.map(c =>
+            `<div class="callout"><strong>${c.t}</strong><br><small><strong>Objetivo:</strong> ${c.o}</small><br>${c.p}</div>`
+          ).join('');
+        }
+
+        const proyEl = document.getElementById('proyectos-list');
+        if (proyEl) {
+          proyEl.innerHTML = PROYECTOS.map(p =>
+            `<div class="callout"><span class="badge">${p.d}</span><strong>${p.n}</strong><br>${p.desc}</div>`
+          ).join('');
+        }
+
+        const prEl = document.getElementById('prompts-list');
+        if (prEl) {
+          prEl.innerHTML = PROMPTS.map(p =>
+            `<div class="code-block"><div class="code-head"><span>${p.cat}</span><button type="button" class="copy-btn">Copiar</button></div><pre>${escapeHtml(p.txt)}</pre></div>`
+          ).join('');
+        }
+
+        renderQA('qa-n1', QA_N1);
+        renderQA('qa-n2', QA_N2);
+        renderQA('qa-n3', QA_N3);
+
+        const gBody = document.getElementById('glosario-body');
+        if (gBody) {
+          gBody.innerHTML = GLOSARIO.map(g =>
+            `<tr><td><strong>${g[0]}</strong></td><td>${g[1]}</td></tr>`
+          ).join('');
+        }
+      }
+
+      function renderQA(id, list) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = list.map((q, i) =>
+          `<details class="qa"><summary>${q[0]}</summary><p>${q[1]}</p></details>`
+        ).join('');
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      /* =====================================================================
+         NAVEGACIÓN, ÍNDICE Y PESTAÑAS
+         ===================================================================== */
+      const panels = Array.from(document.querySelectorAll('.tab-panel'));
+      const tabStrip = document.getElementById('tab-strip');
+      const drawerNav = document.getElementById('drawer-nav');
+      const drawer = document.getElementById('index-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      const btnDrawer = document.getElementById('btn-drawer');
+      let currentIndex = 0;
+
+      function buildNav() {
+        tabStrip.innerHTML = '';
+        drawerNav.innerHTML = '';
+        panels.forEach((p, idx) => {
+          const label = p.getAttribute('data-label') || p.getAttribute('data-tab');
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'tab-pill' + (idx === 0 ? ' active' : '');
+          pill.textContent = label;
+          pill.addEventListener('click', () => goToTab(idx));
+          tabStrip.appendChild(pill);
+
+          const li = document.createElement('li');
+          const nb = document.createElement('button');
+          nb.type = 'button';
+          nb.className = 'nav-btn' + (idx === 0 ? ' active' : '');
+          nb.textContent = `${idx + 1}. ${label}`;
+          nb.addEventListener('click', () => {
+            goToTab(idx);
+            closeDrawer();
+          });
+          li.appendChild(nb);
+          drawerNav.appendChild(li);
+        });
+      }
+
+      function goToTab(idx) {
+        if (idx < 0 || idx >= panels.length) return;
+        currentIndex = idx;
+        panels.forEach((p, i) => p.classList.toggle('active', i === idx));
+        Array.from(tabStrip.children).forEach((el, i) => el.classList.toggle('active', i === idx));
+        Array.from(drawerNav.querySelectorAll('.nav-btn')).forEach((el, i) => el.classList.toggle('active', i === idx));
+        document.getElementById('btn-prev').disabled = idx === 0;
+        document.getElementById('btn-next').disabled = idx === panels.length - 1;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        updateProgress();
+      }
+
+      function openDrawer() {
+        drawer.classList.add('open');
+        backdrop.classList.add('open');
+        btnDrawer.setAttribute('aria-expanded', 'true');
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove('open');
+        backdrop.classList.remove('open');
+        btnDrawer.setAttribute('aria-expanded', 'false');
+      }
+
+      function toggleDrawer() {
+        if (drawer.classList.contains('open')) closeDrawer();
+        else openDrawer();
+      }
+
+      function updateProgress() {
+        const pct = Math.round(((currentIndex + 1) / panels.length) * 100);
+        document.getElementById('progress-bar').style.width = pct + '%';
+      }
+
+      /* =====================================================================
+         TOAST, COPIA, TEMA, FUENTE, CHECKLISTS Y BUSCADOR
+         ===================================================================== */
+      let toastTimer;
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+      }
+
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        if (ok) showToast('Copiado al portapapeles');
+        else showToast('No se pudo copiar automáticamente');
+      }
+
+      function runSearch() {
+        const q = document.getElementById('search-input').value.trim().toLowerCase();
+        const box = document.getElementById('search-results');
+        if (!q) {
+          box.classList.remove('open');
+          box.innerHTML = '';
+          return;
+        }
+        const hits = [];
+        panels.forEach((p, idx) => {
+          const text = p.textContent.toLowerCase();
+          if (text.includes(q)) {
+            hits.push({ idx, label: p.getAttribute('data-label') });
+          }
+        });
+        box.classList.add('open');
+        if (hits.length === 0) {
+          box.innerHTML = `<strong>Sin resultados para "${escapeHtml(q)}"</strong>`;
+        } else {
+          box.innerHTML = `<strong>${hits.length} sección(es) encontrada(s):</strong>` +
+            hits.map(h => `<button type="button" class="search-hit" data-hit="${h.idx}">${h.label}</button>`).join('');
+          box.querySelectorAll('.search-hit').forEach(btn => {
+            btn.addEventListener('click', () => {
+              goToTab(Number(btn.getAttribute('data-hit')));
+              box.classList.remove('open');
+            });
+          });
+        }
+      }
+
+      function initPreferences() {
+        try {
+          const savedTheme = localStorage.getItem('ag-theme');
+          if (savedTheme === 'light' || savedTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.getElementById('btn-theme').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+          }
+          document.querySelectorAll('input[data-ck]').forEach(ck => {
+            const key = 'ag-ck-' + ck.getAttribute('data-ck');
+            if (localStorage.getItem(key) === '1') ck.checked = true;
+            ck.addEventListener('change', () => {
+              try { localStorage.setItem(key, ck.checked ? '1' : '0'); } catch (e) {}
+            });
+          });
+        } catch (e) {}
+      }
+
+      /* =====================================================================
+         EVENTOS
+         ===================================================================== */
+      renderAll();
+      buildNav();
+      initPreferences();
+      goToTab(0);
+
+      btnDrawer.addEventListener('click', toggleDrawer);
+      document.getElementById('hero-open-index').addEventListener('click', openDrawer);
+      document.getElementById('btn-drawer-close').addEventListener('click', closeDrawer);
+      backdrop.addEventListener('click', closeDrawer);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && drawer.classList.contains('open')) closeDrawer();
+      });
+
+      document.getElementById('btn-prev').addEventListener('click', () => goToTab(currentIndex - 1));
+      document.getElementById('btn-next').addEventListener('click', () => goToTab(currentIndex + 1));
+
+      document.querySelectorAll('[data-go]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-go');
+          const idx = panels.findIndex(p => p.getAttribute('data-tab') === target);
+          if (idx >= 0) goToTab(idx);
+        });
+      });
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        const next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        document.getElementById('btn-theme').textContent = next === 'dark' ? '☀️' : '🌙';
+        try { localStorage.setItem('ag-theme', next); } catch (e) {}
+      });
+
+      let fontScale = 1;
+      document.getElementById('btn-font-inc').addEventListener('click', () => {
+        fontScale = Math.min(1.25, +(fontScale + 0.08).toFixed(2));
+        document.documentElement.style.setProperty('--font-scale', fontScale);
+      });
+      document.getElementById('btn-font-dec').addEventListener('click', () => {
+        fontScale = Math.max(0.85, +(fontScale - 0.08).toFixed(2));
+        document.documentElement.style.setProperty('--font-scale', fontScale);
+      });
+
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+      document.getElementById('btn-search').addEventListener('click', runSearch);
+      document.getElementById('search-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') runSearch();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('copy-btn')) {
+          const pre = e.target.closest('.code-block').querySelector('pre');
+          if (pre) copyText(pre.textContent);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
+
+```
